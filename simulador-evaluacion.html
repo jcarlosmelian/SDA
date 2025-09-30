@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Evaluación Automática SDA</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(to bottom right, #dbeafe, #e0e7ff);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            color: #1f2937;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-info {
+            text-align: right;
+        }
+
+        .header-info p {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .header-info .expediente {
+            font-size: 1.125rem;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 24px;
+        }
+
+        .panel h2 {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .criterio {
+            margin-bottom: 12px;
+        }
+
+        .criterio label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #4b5563;
+            margin-bottom: 4px;
+        }
+
+        .criterio input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #e5e7eb;
+            outline: none;
+        }
+
+        .criterio input[type="range"]::-webkit-slider-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-purple {
+            background: #8b5cf6;
+            color: white;
+        }
+
+        .btn-purple:hover {
+            background: #7c3aed;
+        }
+
+        .btn-gray {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-gray:hover {
+            background: #4b5563;
+        }
+
+        .btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .ofertas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 16px;
+        }
+
+        .oferta-card {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            transition: all 0.3s;
+        }
+
+        .oferta-card:hover {
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .oferta-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .oferta-header h3 {
+            font-weight: bold;
+            font-size: 1.125rem;
+        }
+
+        .badge {
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+        }
+
+        .badge-blue {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .log-console {
+            background: #1f2937;
+            color: #10b981;
+            padding: 16px;
+            border-radius: 8px;
+            height: 256px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.875rem;
+        }
+
+        .log-entry {
+            margin-bottom: 4px;
+        }
+
+        .log-warning {
+            color: #fbbf24;
+        }
+
+        .log-success {
+            color: #10b981;
+        }
+
+        .log-error {
+            color: #ef4444;
+        }
+
+        .resultado-panel {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .tabla-clasificacion {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .tabla-clasificacion th,
+        .tabla-clasificacion td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .tabla-clasificacion th {
+            font-weight: bold;
+            background: #f9fafb;
+        }
+
+        .tabla-clasificacion tr:first-child {
+            background: #dcfce7;
+        }
+
+        .alerta-baja {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            padding: 24px;
+        }
+
+        .alerta-baja h2 {
+            color: #b91c1c;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .propuesta-adjudicacion {
+            background: linear-gradient(to right, #10b981, #059669);
+            color: white;
+            border-radius: 8px;
+            padding: 24px;
+        }
+
+        .propuesta-content {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid white;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .icon {
+            font-size: 1.25rem;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #3b82f6;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover {
+            color: #2563eb;
+        }
+
+        @media (max-width: 768px) {
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-link">← Volver al menú principal</a>
+        
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <div>
+                    <h1>
+                        <span class="icon">🧠</span>
+                        Simulador de Evaluación Automática SDA
+                    </h1>
+                    <p style="color: #6b7280; margin-top: 8px;">
+                        Sistema inteligente de evaluación de ofertas con IA
+                    </p>
+                </div>
+                <div class="header-info">
+                    <p>Expediente Demo</p>
+                    <p class="expediente">SDA-2024-DEMO</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel de Control -->
+        <div class="grid-3">
+            <!-- Configuración de Criterios -->
+            <div class="panel">
+                <h2>
+                    <span style="color: #3b82f6;">📄</span>
+                    Criterios de Evaluación
+                </h2>
+                <div class="criterio">
+                    <label>Precio (<span id="precio-value">40</span>%)</label>
+                    <input type="range" id="criterio-precio" min="0" max="100" value="40">
+                </div>
+                <div class="criterio">
+                    <label>Calidad Técnica (<span id="tecnica-value">35</span>%)</label>
+                    <input type="range" id="criterio-tecnica" min="0" max="100" value="35">
+                </div>
+                <div class="criterio">
+                    <label>Equipo de Trabajo (<span id="equipo-value">15</span>%)</label>
+                    <input type="range" id="criterio-equipo" min="0" max="100" value="15">
+                </div>
+                <div class="criterio">
+                    <label>Mejoras (<span id="mejoras-value">10</span>%)</label>
+                    <input type="range" id="criterio-mejoras" min="0" max="100" value="10">
+                </div>
+                <div style="padding-top: 8px; border-top: 1px solid #e5e7eb; margin-top: 12px;">
+                    <p style="font-weight: bold;">Total: <span id="total-criterios">100</span>%</p>
+                </div>
+            </div>
+
+            <!-- Panel de Acciones -->
+            <div class="panel">
+                <h2>
+                    <span style="color: #10b981;">👥</span>
+                    Panel de Control
+                </h2>
+                <button class="btn btn-primary" id="btn-cargar" onclick="cargarOfertas()">
+                    Cargar Ofertas de Ejemplo
+                </button>
+                <button class="btn btn-success" id="btn-evaluar" onclick="evaluarOfertas()" disabled>
+                    <span id="btn-evaluar-icon">🧠</span>
+                    <span id="btn-evaluar-text">Iniciar Evaluación con IA</span>
+                </button>
+                <button class="btn btn-purple" id="btn-informe" onclick="generarInforme()" disabled>
+                    Generar Informe PDF
+                </button>
+                <button class="btn btn-gray" onclick="reiniciarSimulacion()">
+                    Reiniciar Simulación
+                </button>
+            </div>
+
+            <!-- Estadísticas -->
+            <div class="panel">
+                <h2>
+                    <span style="color: #f97316;">📉</span>
+                    Estadísticas
+                </h2>
+                <div id="estadisticas-content">
+                    <p style="text-align: center; color: #6b7280; padding: 32px 0;">
+                        Pendiente de evaluación
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ofertas Cargadas -->
+        <div id="ofertas-panel" style="display: none;">
+            <div class="panel" style="margin-bottom: 24px;">
+                <h2>
+                    <span style="color: #4f46e5;">💶</span>
+                    Ofertas Recibidas
+                </h2>
+                <div id="ofertas-grid" class="ofertas-grid"></div>
+            </div>
+        </div>
+
+        <!-- Log del Proceso -->
+        <div id="log-panel" style="display: none;">
+            <div class="panel" style="margin-bottom: 24px;">
+                <h2>
+                    <span style="color: #6b7280;">⏰</span>
+                    Log del Proceso de Evaluación
+                </h2>
+                <div id="log-console" class="log-console"></div>
+            </div>
+        </div>
+
+        <!-- Resultados -->
+        <div id="resultados-panel" style="display: none;">
+            <!-- Se llenará dinámicamente -->
+        </div>
+
+        <!-- Footer -->
+        <div style="margin-top: 32px; text-align: center; color: #6b7280; font-size: 0.875rem;">
+            <p>Sistema de Evaluación Automática con IA - Versión Demo</p>
+            <p>Todos los procesos son auditables y cumplen con la LCSP</p>
+        </div>
+    </div>
+
+    <script>
+        // Estado global
+        let ofertas = [];
+        let resultadosEvaluacion = null;
+        let procesando = false;
+        let logs = [];
+
+        // Ofertas de ejemplo
+        const ofertasEjemplo = [
+            {
+                id: 1,
+                empresa: "TechSolutions S.A.",
+                cif: "A12345678",
+                precio: 485000,
+                memoriaTecnica: 85,
+                equipo: 12,
+                mejoras: 8,
+                certificaciones: ['ISO 9001', 'ISO 27001'],
+                experiencia: 15,
+                documentacionCompleta: true
+            },
+            {
+                id: 2,
+                empresa: "InnovaDigital S.L.",
+                cif: "B87654321",
+                precio: 520000,
+                memoriaTecnica: 92,
+                equipo: 14,
+                mejoras: 9,
+                certificaciones: ['ISO 9001', 'ISO 14001', 'ISO 27001'],
+                experiencia: 12,
+                documentacionCompleta: true
+            },
+            {
+                id: 3,
+                empresa: "CloudExperts Corp",
+                cif: "C11223344",
+                precio: 380000,
+                memoriaTecnica: 75,
+                equipo: 10,
+                mejoras: 6,
+                certificaciones: ['ISO 9001'],
+                experiencia: 8,
+                documentacionCompleta: true
+            },
+            {
+                id: 4,
+                empresa: "DataPro Solutions",
+                cif: "D99887766",
+                precio: 510000,
+                memoriaTecnica: 88,
+                equipo: 13,
+                mejoras: 10,
+                certificaciones: ['ISO 9001', 'ISO 27001', 'ISO 20000'],
+                experiencia: 18,
+                documentacionCompleta: true
+            },
+            {
+                id: 5,
+                empresa: "SmartDev Technologies",
+                cif: "E55443322",
+                precio: 495000,
+                memoriaTecnica: 90,
+                equipo: 15,
+                mejoras: 7,
+                certificaciones: ['ISO 9001', 'ISO 14001'],
+                experiencia: 10,
+                documentacionCompleta: false
+            }
+        ];
+
+        // Actualizar valores de criterios
+        document.getElementById('criterio-precio').addEventListener('input', function(e) {
+            document.getElementById('precio-value').textContent = e.target.value;
+            actualizarTotal();
+        });
+
+        document.getElementById('criterio-tecnica').addEventListener('input', function(e) {
+            document.getElementById('tecnica-value').textContent = e.target.value;
+            actualizarTotal();
+        });
+
+        document.getElementById('criterio-equipo').addEventListener('input', function(e) {
+            document.getElementById('equipo-value').textContent = e.target.value;
+            actualizarTotal();
+        });
+
+        document.getElementById('criterio-mejoras').addEventListener('input', function(e) {
+            document.getElementById('mejoras-value').textContent = e.target.value;
+            actualizarTotal();
+        });
+
+        function actualizarTotal() {
+            const precio = parseInt(document.getElementById('criterio-precio').value);
+            const tecnica = parseInt(document.getElementById('criterio-tecnica').value);
+            const equipo = parseInt(document.getElementById('criterio-equipo').value);
+            const mejoras = parseInt(document.getElementById('criterio-mejoras').value);
+            const total = precio + tecnica + equipo + mejoras;
+            document.getElementById('total-criterios').textContent = total;
+        }
+
+        function agregarLog(mensaje, tipo = 'info') {
+            const tiempo = new Date().toLocaleTimeString();
+            const logEntry = { tiempo, mensaje, tipo };
+            logs.push(logEntry);
+            
+            const logConsole = document.getElementById('log-console');
+            const logDiv = document.createElement('div');
+            logDiv.className = `log-entry log-${tipo}`;
+            logDiv.textContent = `[${tiempo}] ${mensaje}`;
+            logConsole.appendChild(logDiv);
+            logConsole.scrollTop = logConsole.scrollHeight;
+        }
+
+        function cargarOfertas() {
+            ofertas = ofertasEjemplo;
+            document.getElementById('btn-cargar').disabled = true;
+            document.getElementById('btn-evaluar').disabled = false;
+            document.getElementById('ofertas-panel').style.display = 'block';
+            document.getElementById('log-panel').style.display = 'block';
+            
+            agregarLog('✅ 5 ofertas cargadas correctamente', 'success');
+            mostrarOfertas();
+        }
+
+        function mostrarOfertas() {
+            const grid = document.getElementById('ofertas-grid');
+            grid.innerHTML = '';
+            
+            ofertas.forEach(oferta => {
+                const card = document.createElement('div');
+                card.className = 'oferta-card';
+                card.innerHTML = `
+                    <div class="oferta-header">
+                        <h3>${oferta.empresa}</h3>
+                        ${oferta.documentacionCompleta ? 
+                            '<span style="color: #10b981;">✓</span>' : 
+                            '<span style="color: #ef4444;">✗</span>'}
+                    </div>
+                    <p style="font-size: 0.875rem; color: #6b7280;">CIF: ${oferta.cif}</p>
+                    <p style="font-size: 0.875rem;"><strong>Precio:</strong> ${oferta.precio.toLocaleString()}€</p>
+                    <p style="font-size: 0.875rem;"><strong>Experiencia:</strong> ${oferta.experiencia} años</p>
+                    <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px;">
+                        ${oferta.certificaciones.map(cert => 
+                            `<span class="badge badge-blue">${cert}</span>`
+                        ).join('')}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        async function evaluarOfertas() {
+            procesando = true;
+            logs = [];
+            document.getElementById('log-console').innerHTML = '';
+            document.getElementById('btn-evaluar').disabled = true;
+            document.getElementById('btn-evaluar-icon').innerHTML = '<span class="spinner"></span>';
+            document.getElementById('btn-evaluar-text').textContent = 'Evaluando...';
+            
+            const criterios = {
+                precio: parseInt(document.getElementById('criterio-precio').value),
+                tecnica: parseInt(document.getElementById('criterio-tecnica').value),
+                equipo: parseInt(document.getElementById('criterio-equipo').value),
+                mejoras: parseInt(document.getElementById('criterio-mejoras').value)
+            };
+            
+            agregarLog('🚀 Iniciando proceso de evaluación automática...', 'info');
+            
+            await sleep(500);
+            
+            // Paso 1: Validación
+            agregarLog('📋 Validando documentación de licitadores...', 'info');
+            await sleep(800);
+            
+            const ofertasValidas = ofertas.filter(o => {
+                if (!o.documentacionCompleta) {
+                    agregarLog(`⚠️ ${o.empresa}: Documentación incompleta - EXCLUIDA`, 'warning');
+                    return false;
+                }
+                agregarLog(`✅ ${o.empresa}: Documentación validada`, 'success');
+                return true;
+            });
+            
+            await sleep(500);
+            
+            // Paso 2: Evaluación técnica
+            agregarLog('🔧 Evaluando criterios técnicos...', 'info');
+            await sleep(1000);
+            
+            const ofertasEvaluadas = ofertasValidas.map(oferta => {
+                const puntosTecnica = (oferta.memoriaTecnica / 100) * criterios.tecnica;
+                const puntosEquipo = (oferta.equipo / 15) * criterios.equipo;
+                const puntosMejoras = (oferta.mejoras / 10) * criterios.mejoras;
+                
+                agregarLog(`📊 ${oferta.empresa}: Técnica=${puntosTecnica.toFixed(2)}, Equipo=${puntosEquipo.toFixed(2)}, Mejoras=${puntosMejoras.toFixed(2)}`, 'info');
+                
+                return {
+                    ...oferta,
+                    puntosTecnica,
+                    puntosEquipo,
+                    puntosMejoras,
+                    puntosTecnicaTotal: puntosTecnica + puntosEquipo + puntosMejoras
+                };
+            });
+            
+            await sleep(500);
+            
+            // Paso 3: Detectar bajas anormales
+            agregarLog('🔍 Analizando posibles bajas anormales...', 'info');
+            await sleep(800);
+            
+            const precios = ofertasEvaluadas.map(o => o.precio);
+            const precioMedio = precios.reduce((a, b) => a + b, 0) / precios.length;
+            const umbralBaja = precioMedio * 0.85;
+            
+            const ofertasConBajas = ofertasEvaluadas.map(oferta => {
+                const esBajaAnormal = oferta.precio < umbralBaja;
+                if (esBajaAnormal) {
+                    agregarLog(`⚠️ ${oferta.empresa}: Posible baja anormal detectada (${oferta.precio.toLocaleString()}€ < ${umbralBaja.toLocaleString()}€)`, 'warning');
+                }
+                return {
+                    ...oferta,
+                    bajaAnormal: esBajaAnormal
+                };
+            });
+            
+            await sleep(500);
+            
+            // Paso 4: Evaluación económica
+            agregarLog('💰 Aplicando criterios económicos...', 'info');
+            await sleep(800);
+            
+            const precioMinimo = Math.min(...ofertasConBajas.filter(o => !o.bajaAnormal).map(o => o.precio));
+            
+            const ofertasFinales = ofertasConBajas.map(oferta => {
+                let puntosEconomicos = 0;
+                
+                if (!oferta.bajaAnormal) {
+                    puntosEconomicos = (precioMinimo / oferta.precio) * criterios.precio;
+                }
+                
+                const puntuacionTotal = oferta.puntosTecnicaTotal + puntosEconomicos;
+                
+                agregarLog(`💵 ${oferta.empresa}: Puntos económicos=${puntosEconomicos.toFixed(2)}, TOTAL=${puntuacionTotal.toFixed(2)}`, 'info');
+                
+                return {
+                    ...oferta,
+                    puntosEconomicos,
+                    puntuacionTotal
+                };
+            });
+            
+            // Clasificación final
+            await sleep(500);
+            agregarLog('🏆 Generando clasificación final...', 'info');
+            
+            const clasificacion = ofertasFinales
+                .filter(o => !o.bajaAnormal)
+                .sort((a, b) => b.puntuacionTotal - a.puntuacionTotal)
+                .map((oferta, index) => ({
+                    ...oferta,
+                    posicion: index + 1
+                }));
+            
+            await sleep(800);
+            
+            agregarLog('✅ Evaluación completada exitosamente', 'success');
+            
+            const bajasAnormales = ofertasConBajas.filter(o => o.bajaAnormal);
+            if (bajasAnormales.length > 0) {
+                agregarLog(`⚠️ IMPORTANTE: ${bajasAnormales.length} empresa(s) requieren justificación de baja anormal`, 'warning');
+            }
+            
+            resultadosEvaluacion = {
+                clasificacion,
+                ofertasExcluidas: ofertas.filter(o => !o.documentacionCompleta),
+                bajasAnormales,
+                estadisticas: {
+                    totalOfertas: ofertas.length,
+                    ofertasValidas: ofertasValidas.length,
+                    precioMedio,
+                    umbralBaja
+                }
+            };
+            
+            mostrarResultados();
+            mostrarEstadisticas();
+            
+            procesando = false;
+            document.getElementById('btn-evaluar-icon').innerHTML = '🧠';
+            document.getElementById('btn-evaluar-text').textContent = 'Evaluación Completada';
+            document.getElementById('btn-informe').disabled = false;
+        }
+
+        function mostrarEstadisticas() {
+            if (!resultadosEvaluacion) return;
+            
+            const stats = resultadosEvaluacion.estadisticas;
+            document.getElementById('estadisticas-content').innerHTML = `
+                <div style="margin-bottom: 12px;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: #6b7280;">Total Ofertas:</span>
+                        <span style="font-weight: bold;">${stats.totalOfertas}</span>
+                    </div>
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: #6b7280;">Ofertas Válidas:</span>
+                        <span style="font-weight: bold; color: #10b981;">${stats.ofertasValidas}</span>
+                    </div>
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: #6b7280;">Precio Medio:</span>
+                        <span style="font-weight: bold;">${stats.precioMedio.toLocaleString()}€</span>
+                    </div>
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: #6b7280;">Umbral Baja:</span>
+                        <span style="font-weight: bold; color: #f97316;">${stats.umbralBaja.toLocaleString()}€</span>
+                    </div>
+                </div>
+                <div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: #6b7280;">Bajas Anormales:</span>
+                        <span style="font-weight: bold; color: #ef4444;">${resultadosEvaluacion.bajasAnormales.length}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function mostrarResultados() {
+            if (!resultadosEvaluacion) return;
+            
+            const panel = document.getElementById('resultados-panel');
+            panel.style.display = 'block';
+            panel.innerHTML = '';
+            
+            // Clasificación
+            const clasificacionDiv = document.createElement('div');
+            clasificacionDiv.className = 'resultado-panel';
+            clasificacionDiv.innerHTML = `
+                <h2 style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px;">
+                    <span style="color: #fbbf24;">🏆</span>
+                    Clasificación Final
+                </h2>
+                <table class="tabla-clasificacion">
+                    <thead>
+                        <tr>
+                            <th>Posición</th>
+                            <th>Empresa</th>
+                            <th>Precio</th>
+                            <th>P. Técnica</th>
+                            <th>P. Económica</th>
+                            <th>Total</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${resultadosEvaluacion.clasificacion.map((oferta, idx) => `
+                            <tr style="${idx === 0 ? 'background: #dcfce7;' : ''}">
+                                <td>
+                                    ${idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : oferta.posicion}
+                                </td>
+                                <td style="font-weight: 500;">${oferta.empresa}</td>
+                                <td>${oferta.precio.toLocaleString()}€</td>
+                                <td>${oferta.puntosTecnicaTotal.toFixed(2)}</td>
+                                <td>${oferta.puntosEconomicos.toFixed(2)}</td>
+                                <td style="font-weight: bold;">${oferta.puntuacionTotal.toFixed(2)}</td>
+                                <td>
+                                    <span class="badge ${idx === 0 ? 'badge-blue' : ''}" style="${idx === 0 ? 'background: #dcfce7; color: #166534;' : 'background: #f3f4f6; color: #4b5563;'}">
+                                        ${idx === 0 ? 'Propuesto' : 'Clasificado'}
+                                    </span>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            panel.appendChild(clasificacionDiv);
+            
+            // Bajas anormales
+            if (resultadosEvaluacion.bajasAnormales.length > 0) {
+                const bajasDiv = document.createElement('div');
+                bajasDiv.className = 'alerta-baja';
+                bajasDiv.style.marginTop = '24px';
+                bajasDiv.innerHTML = `
+                    <h2>
+                        <span>⚠️</span>
+                        Bajas Anormales Detectadas
+                    </h2>
+                    ${resultadosEvaluacion.bajasAnormales.map(oferta => `
+                        <div style="display: flex; justify-content: space-between; align-items: center; background: white; padding: 12px; border-radius: 8px; margin-bottom: 8px;">
+                            <span style="font-weight: 500;">${oferta.empresa}</span>
+                            <span style="color: #dc2626; font-weight: bold;">${oferta.precio.toLocaleString()}€</span>
+                            <span class="badge" style="background: #fee2e2; color: #b91c1c;">
+                                Requiere Justificación
+                            </span>
+                        </div>
+                    `).join('')}
+                    <p style="margin-top: 16px; font-size: 0.875rem; color: #dc2626;">
+                        ⚠️ Estas empresas deben justificar su oferta antes de continuar con el proceso
+                    </p>
+                `;
+                panel.appendChild(bajasDiv);
+            }
+            
+            // Propuesta de adjudicación
+            if (resultadosEvaluacion.clasificacion.length > 0) {
+                const propuestaDiv = document.createElement('div');
+                propuestaDiv.className = 'propuesta-adjudicacion';
+                propuestaDiv.style.marginTop = '24px';
+                propuestaDiv.innerHTML = `
+                    <h2 style="font-size: 1.5rem; margin-bottom: 16px;">🎯 Propuesta de Adjudicación</h2>
+                    <div class="propuesta-content">
+                        <p style="font-size: 1.25rem; margin-bottom: 8px;">
+                            Se propone la adjudicación del contrato a:
+                        </p>
+                        <p style="font-size: 1.875rem; font-weight: bold; margin-bottom: 16px;">
+                            ${resultadosEvaluacion.clasificacion[0].empresa}
+                        </p>
+                        <div class="stats-grid">
+                            <div>
+                                <p style="font-size: 0.875rem; opacity: 0.9;">Precio Ofertado</p>
+                                <p style="font-size: 1.5rem; font-weight: bold;">
+                                    ${resultadosEvaluacion.clasificacion[0].precio.toLocaleString()}€
+                                </p>
+                            </div>
+                            <div>
+                                <p style="font-size: 0.875rem; opacity: 0.9;">Puntuación Total</p>
+                                <p style="font-size: 1.5rem; font-weight: bold;">
+                                    ${resultadosEvaluacion.clasificacion[0].puntuacionTotal.toFixed(2)} puntos
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                panel.appendChild(propuestaDiv);
+            }
+        }
+
+        function generarInforme() {
+            agregarLog('📄 Generando informe de evaluación...', 'info');
+            setTimeout(() => {
+                agregarLog('✅ Informe generado y firmado digitalmente', 'success');
+                alert('Informe de evaluación generado correctamente. En un sistema real, esto se descargaría como PDF firmado digitalmente.');
+            }, 1500);
+        }
+
+        function reiniciarSimulacion() {
+            ofertas = [];
+            resultadosEvaluacion = null;
+            procesando = false;
+            logs = [];
+            
+            document.getElementById('btn-cargar').disabled = false;
+            document.getElementById('btn-evaluar').disabled = true;
+            document.getElementById('btn-informe').disabled = true;
+            document.getElementById('btn-evaluar-icon').innerHTML = '🧠';
+            document.getElementById('btn-evaluar-text').textContent = 'Iniciar Evaluación con IA';
+            
+            document.getElementById('ofertas-panel').style.display = 'none';
+            document.getElementById('log-panel').style.display = 'none';
+            document.getElementById('resultados-panel').style.display = 'none';
+            
+            document.getElementById('estadisticas-content').innerHTML = `
+                <p style="text-align: center; color: #6b7280; padding: 32px 0;">
+                    Pendiente de evaluación
+                </p>
+            `;
+            
+            // Reset criterios
+            document.getElementById('criterio-precio').value = 40;
+            document.getElementById('criterio-tecnica').value = 35;
+            document.getElementById('criterio-equipo').value = 15;
+            document.getElementById('criterio-mejoras').value = 10;
+            document.getElementById('precio-value').textContent = '40';
+            document.getElementById('tecnica-value').textContent = '35';
+            document.getElementById('equipo-value').textContent = '15';
+            document.getElementById('mejoras-value').textContent = '10';
+            actualizarTotal();
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+    </script>
+</body>
+</html>

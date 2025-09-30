@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Agéntico de Validación Documental</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(to bottom right, #f0f9ff, #fdf4ff, #fdf2f8);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            color: #1f2937;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .agentes-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .agente-card {
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            border: 2px solid #e5e7eb;
+            transition: all 0.3s;
+        }
+
+        .agente-card.activo {
+            border-color: #3b82f6;
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.2);
+        }
+
+        .agente-icon {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        .agente-nombre {
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .agente-descripcion {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .agente-estado {
+            margin-top: 8px;
+            padding: 4px 8px;
+            background: #f3f4f6;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            text-align: center;
+            animation: pulse 2s infinite;
+        }
+
+        .agente-card.activo .agente-estado {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 24px;
+        }
+
+        .panel h2 {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-indigo {
+            background: #4f46e5;
+            color: white;
+        }
+
+        .btn-indigo:hover {
+            background: #4338ca;
+        }
+
+        .btn-purple {
+            background: linear-gradient(to right, #8b5cf6, #ec4899);
+            color: white;
+        }
+
+        .btn-purple:hover {
+            background: linear-gradient(to right, #7c3aed, #db2777);
+        }
+
+        .btn-green {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-green:hover {
+            background: #059669;
+        }
+
+        .btn-gray {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-gray:hover {
+            background: #4b5563;
+        }
+
+        .btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .empresa-card {
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            border: 2px solid #e5e7eb;
+            transition: all 0.3s;
+        }
+
+        .empresa-card.admitida {
+            border-color: #10b981;
+        }
+
+        .empresa-card.excluida {
+            border-color: #ef4444;
+        }
+
+        .empresa-card.pendiente {
+            border-color: #f59e0b;
+        }
+
+        .documentos-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .doc-status {
+            text-align: center;
+            padding: 8px;
+            border-radius: 4px;
+        }
+
+        .doc-status.valido {
+            background: #dcfce7;
+        }
+
+        .doc-status.invalido {
+            background: #fef3c7;
+        }
+
+        .doc-status.faltante {
+            background: #fee2e2;
+        }
+
+        .log-console {
+            background: #111827;
+            color: #10b981;
+            padding: 16px;
+            border-radius: 8px;
+            height: 384px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.875rem;
+        }
+
+        .log-entry {
+            margin-bottom: 8px;
+        }
+
+        .log-warning {
+            color: #fbbf24;
+        }
+
+        .log-success {
+            color: #10b981;
+        }
+
+        .log-error {
+            color: #f87171;
+        }
+
+        .log-info {
+            color: #9ca3af;
+        }
+
+        .estadistica-item {
+            padding: 12px;
+            background: #f9fafb;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .estadistica-valor {
+            font-size: 1.25rem;
+            font-weight: bold;
+        }
+
+        .requerimiento-card {
+            background: #fef3c7;
+            border: 1px solid #fbbf24;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-green {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-red {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-yellow {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #4f46e5;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover {
+            color: #4338ca;
+        }
+
+        @media (max-width: 1024px) {
+            .agentes-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .agentes-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-link">← Volver al menú principal</a>
+        
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <div>
+                    <h1>
+                        <span>🤖</span>
+                        Sistema Agéntico de Validación Documental
+                    </h1>
+                    <p style="color: #6b7280; margin-top: 8px;">
+                        Multi-agente autónomo para validación y subsanación automática
+                    </p>
+                </div>
+                <div style="text-align: right;">
+                    <p style="font-size: 0.875rem; color: #6b7280;">Expediente</p>
+                    <p style="font-size: 1.125rem; font-weight: bold;">SDA-2024-DEMO</p>
+                    <p id="tiempo-procesamiento" style="font-size: 0.875rem; color: #10b981; margin-top: 4px; display: none;">
+                        ⚡ Procesado en <span id="tiempo-valor">0</span>s
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel de Agentes -->
+        <div style="margin-bottom: 24px;">
+            <h2 style="font-size: 1.25rem; font-weight: bold; margin-bottom: 12px; color: #374151;">
+                🤖 Agentes Inteligentes
+            </h2>
+            <div class="agentes-grid" id="agentes-grid">
+                <div class="agente-card" id="agente-verificador">
+                    <div class="agente-icon">🔍</div>
+                    <div class="agente-nombre">Agente Verificador</div>
+                    <div class="agente-descripcion">Verifica completitud y formato de documentos</div>
+                    <div class="agente-estado">Inactivo</div>
+                </div>
+                <div class="agente-card" id="agente-analizador">
+                    <div class="agente-icon">🤖</div>
+                    <div class="agente-nombre">Agente Analizador</div>
+                    <div class="agente-descripcion">Analiza coherencia y detecta anomalías</div>
+                    <div class="agente-estado">Inactivo</div>
+                </div>
+                <div class="agente-card" id="agente-requerimientos">
+                    <div class="agente-icon">📝</div>
+                    <div class="agente-nombre">Agente Requerimientos</div>
+                    <div class="agente-descripcion">Genera requerimientos automáticos</div>
+                    <div class="agente-estado">Inactivo</div>
+                </div>
+                <div class="agente-card" id="agente-supervisor">
+                    <div class="agente-icon">🛡️</div>
+                    <div class="agente-nombre">Agente Supervisor</div>
+                    <div class="agente-descripcion">Toma decisiones finales</div>
+                    <div class="agente-estado">Inactivo</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controles y Estadísticas -->
+        <div class="grid-3">
+            <!-- Panel de Control -->
+            <div class="panel">
+                <h2>
+                    <span style="color: #f59e0b;">⚡</span>
+                    Panel de Control
+                </h2>
+                <button class="btn btn-indigo" id="btn-cargar" onclick="cargarEmpresas()">
+                    <span>📤</span>
+                    Cargar 5 Empresas de Ejemplo
+                </button>
+                <button class="btn btn-purple" id="btn-validar" onclick="ejecutarValidacion()" disabled>
+                    <span id="btn-validar-icon">🤖</span>
+                    <span id="btn-validar-text">Ejecutar Validación Completa</span>
+                </button>
+                <button class="btn btn-green" id="btn-informe" onclick="generarInforme()" disabled>
+                    <span>📥</span>
+                    Descargar Informe
+                </button>
+                <button class="btn btn-gray" onclick="reiniciarSistema()">
+                    <span>🔄</span>
+                    Reiniciar Sistema
+                </button>
+            </div>
+
+            <!-- Estadísticas en Tiempo Real -->
+            <div class="panel">
+                <h2>
+                    <span style="color: #3b82f6;">💾</span>
+                    Estadísticas en Tiempo Real
+                </h2>
+                <div id="estadisticas">
+                    <div class="estadistica-item">
+                        <span>Total Empresas</span>
+                        <span class="estadistica-valor" id="stat-total">0</span>
+                    </div>
+                    <div class="estadistica-item" style="background: #dbeafe;">
+                        <span>Documentos Revisados</span>
+                        <span class="estadistica-valor" style="color: #2563eb;" id="stat-docs">0</span>
+                    </div>
+                    <div class="estadistica-item" style="background: #fee2e2;">
+                        <span>Errores Detectados</span>
+                        <span class="estadistica-valor" style="color: #dc2626;" id="stat-errores">0</span>
+                    </div>
+                    <div class="estadistica-item" style="background: #fef3c7;">
+                        <span>Requerimientos</span>
+                        <span class="estadistica-valor" style="color: #f59e0b;" id="stat-requerimientos">0</span>
+                    </div>
+                    <div class="estadistica-item" style="background: #dcfce7;">
+                        <span>Admitidas</span>
+                        <span class="estadistica-valor" style="color: #16a34a;" id="stat-admitidas">0</span>
+                    </div>
+                    <div class="estadistica-item" style="background: #fee2e2;">
+                        <span>Excluidas</span>
+                        <span class="estadistica-valor" style="color: #dc2626;" id="stat-excluidas">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Configuración de Documentos -->
+            <div class="panel">
+                <h2>
+                    <span style="color: #10b981;">✅</span>
+                    Documentos Requeridos
+                </h2>
+                <div style="max-height: 384px; overflow-y: auto;">
+                    <div style="padding: 8px; background: #f9fafb; border-radius: 4px; margin-bottom: 8px;">
+                        <p style="font-size: 0.875rem; font-weight: 600;">DEUC (Documento Único Europeo)</p>
+                        <div style="display: flex; gap: 8px; margin-top: 4px;">
+                            <span class="badge badge-red">Obligatorio</span>
+                            <span class="badge badge-yellow">Subsanable (3d)</span>
+                        </div>
+                    </div>
+                    <div style="padding: 8px; background: #f9fafb; border-radius: 4px; margin-bottom: 8px;">
+                        <p style="font-size: 0.875rem; font-weight: 600;">Poder de Representación</p>
+                        <div style="display: flex; gap: 8px; margin-top: 4px;">
+                            <span class="badge badge-red">Obligatorio</span>
+                            <span class="badge badge-yellow">Subsanable (3d)</span>
+                        </div>
+                    </div>
+                    <div style="padding: 8px; background: #f9fafb; border-radius: 4px; margin-bottom: 8px;">
+                        <p style="font-size: 0.875rem; font-weight: 600;">Solvencia Económica</p>
+                        <div style="display: flex; gap: 8px; margin-top: 4px;">
+                            <span class="badge badge-red">Obligatorio</span>
+                            <span class="badge badge-yellow">Subsanable (5d)</span>
+                        </div>
+                    </div>
+                    <div style="padding: 8px; background: #f9fafb; border-radius: 4px; margin-bottom: 8px;">
+                        <p style="font-size: 0.875rem; font-weight: 600;">Solvencia Técnica</p>
+                        <div style="display: flex; gap: 8px; margin-top: 4px;">
+                            <span class="badge badge-red">Obligatorio</span>
+                            <span class="badge badge-yellow">Subsanable (5d)</span>
+                        </div>
+                    </div>
+                    <div style="padding: 8px; background: #f9fafb; border-radius: 4px; margin-bottom: 8px;">
+                        <p style="font-size: 0.875rem; font-weight: 600;">Certificado Seguridad Social</p>
+                        <div style="display: flex; gap: 8px; margin-top: 4px;">
+                            <span class="badge badge-red">Obligatorio</span>
+                            <span class="badge badge-red">No Subsanable</span>
+                        </div>
+                    </div>
+                    <div style="padding: 8px; background: #f9fafb; border-radius: 4px; margin-bottom: 8px;">
+                        <p style="font-size: 0.875rem; font-weight: 600;">Certificado Hacienda</p>
+                        <div style="display: flex; gap: 8px; margin-top: 4px;">
+                            <span class="badge badge-red">Obligatorio</span>
+                            <span class="badge badge-red">No Subsanable</span>
+                        </div>
+                    </div>
+                    <div style="padding: 8px; background: #f9fafb; border-radius: 4px; margin-bottom: 8px;">
+                        <p style="font-size: 0.875rem; font-weight: 600;">Seguro Responsabilidad Civil</p>
+                        <div style="display: flex; gap: 8px; margin-top: 4px;">
+                            <span class="badge badge-red">Obligatorio</span>
+                            <span class="badge badge-yellow">Subsanable (3d)</span>
+                        </div>
+                    </div>
+                    <div style="padding: 8px; background: #f9fafb; border-radius: 4px;">
+                        <p style="font-size: 0.875rem; font-weight: 600;">Certificado ISO 9001</p>
+                        <div style="display: flex; gap: 8px; margin-top: 4px;">
+                            <span class="badge badge-green">Opcional</span>
+                            <span class="badge badge-yellow">Subsanable (10d)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empresas Participantes -->
+        <div id="empresas-panel" style="display: none;">
+            <div class="panel" style="margin-bottom: 24px;">
+                <h2>
+                    <span style="color: #4f46e5;">👥</span>
+                    Empresas Participantes - Estado de Validación
+                </h2>
+                <div id="empresas-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 16px;"></div>
+            </div>
+        </div>
+
+        <!-- Requerimientos -->
+        <div id="requerimientos-panel" style="display: none;">
+            <div class="panel" style="margin-bottom: 24px;">
+                <h2>
+                    <span style="color: #f59e0b;">📧</span>
+                    Requerimientos de Subsanación Generados
+                </h2>
+                <div id="requerimientos-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 16px;"></div>
+            </div>
+        </div>
+
+        <!-- Log del Sistema -->
+        <div id="log-panel" style="display: none;">
+            <div class="panel">
+                <h2>
+                    <span style="color: #6b7280;">⏰</span>
+                    Log del Sistema Multi-Agente
+                </h2>
+                <div id="log-console" class="log-console"></div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div style="margin-top: 32px; text-align: center; color: #6b7280; font-size: 0.875rem;">
+            <p>Sistema Agéntico de Validación Documental - Versión Demo</p>
+            <p>Cumple con LCSP, RGPD y cuenta con trazabilidad completa</p>
+        </div>
+    </div>
+
+    <script>
+        // Estado global
+        let empresasParticipantes = [];
+        let documentosRequeridos = [];
+        let requerimientosGenerados = [];
+        let estadisticas = {
+            totalEmpresas: 0,
+            documentosRevisados: 0,
+            erroresDetectados: 0,
+            requerimientosEnviados: 0,
+            empresasAdmitidas: 0,
+            empresasExcluidas: 0
+        };
+        let tiempoInicio = 0;
+
+        // Datos de ejemplo
+        const empresasEjemplo = [
+            {
+                id: 1,
+                nombre: "TechCorp Solutions S.A.",
+                cif: "A12345678",
+                email: "legal@techcorp.com",
+                documentos: {
+                    deuc: { presente: true, valido: true },
+                    poder: { presente: true, valido: true, bastanteado: true },
+                    solvencia_eco: { presente: true, valido: true, volumen: 2500000, ratio: 1.8 },
+                    solvencia_tec: { presente: true, valido: true, proyectos: 5 },
+                    certificado_ss: { presente: true, valido: true },
+                    certificado_hacienda: { presente: true, valido: true },
+                    seguro_rc: { presente: true, valido: true, cobertura: 1000000 },
+                    iso_9001: { presente: true, valido: true }
+                },
+                estado: 'pendiente'
+            },
+            {
+                id: 2,
+                nombre: "InnovaDigital S.L.",
+                cif: "B87654321",
+                email: "contratacion@innovadigital.es",
+                documentos: {
+                    deuc: { presente: true, valido: false },
+                    poder: { presente: true, valido: true, bastanteado: false },
+                    solvencia_eco: { presente: true, valido: true, volumen: 1800000, ratio: 1.5 },
+                    solvencia_tec: { presente: true, valido: true, proyectos: 3 },
+                    certificado_ss: { presente: true, valido: true },
+                    certificado_hacienda: { presente: false, valido: false },
+                    seguro_rc: { presente: true, valido: true, cobertura: 750000 },
+                    iso_9001: { presente: false, valido: false }
+                },
+                estado: 'pendiente'
+            },
+            {
+                id: 3,
+                nombre: "CloudExperts Corp",
+                cif: "C11223344",
+                email: "licitaciones@cloudexperts.com",
+                documentos: {
+                    deuc: { presente: true, valido: true },
+                    poder: { presente: false, valido: false },
+                    solvencia_eco: { presente: true, valido: false, volumen: 800000, ratio: 0.9 },
+                    solvencia_tec: { presente: true, valido: true, proyectos: 4 },
+                    certificado_ss: { presente: true, valido: true },
+                    certificado_hacienda: { presente: true, valido: false },
+                    seguro_rc: { presente: true, valido: true, cobertura: 500000 },
+                    iso_9001: { presente: true, valido: true }
+                },
+                estado: 'pendiente'
+            },
+            {
+                id: 4,
+                nombre: "DataPro Systems",
+                cif: "D99887766",
+                email: "administracion@datapro.es",
+                documentos: {
+                    deuc: { presente: true, valido: true },
+                    poder: { presente: true, valido: true, bastanteado: true },
+                    solvencia_eco: { presente: true, valido: true, volumen: 3200000, ratio: 2.1 },
+                    solvencia_tec: { presente: true, valido: true, proyectos: 8 },
+                    certificado_ss: { presente: true, valido: true },
+                    certificado_hacienda: { presente: true, valido: true },
+                    seguro_rc: { presente: false, valido: false },
+                    iso_9001: { presente: true, valido: true }
+                },
+                estado: 'pendiente'
+            },
+            {
+                id: 5,
+                nombre: "SmartDev Technologies",
+                cif: "E55443322",
+                email: "legal@smartdev.tech",
+                documentos: {
+                    deuc: { presente: true, valido: true },
+                    poder: { presente: true, valido: true, bastanteado: true },
+                    solvencia_eco: { presente: false, valido: false },
+                    solvencia_tec: { presente: false, valido: false },
+                    certificado_ss: { presente: true, valido: true },
+                    certificado_hacienda: { presente: true, valido: true },
+                    seguro_rc: { presente: true, valido: true, cobertura: 2000000 },
+                    iso_9001: { presente: true, valido: true }
+                },
+                estado: 'pendiente'
+            }
+        ];
+
+        documentosRequeridos = [
+            { id: 'deuc', nombre: 'DEUC', obligatorio: true, subsanable: true, plazo: 3 },
+            { id: 'poder', nombre: 'Poder de Representación', obligatorio: true, subsanable: true, plazo: 3 },
+            { id: 'solvencia_eco', nombre: 'Solvencia Económica', obligatorio: true, subsanable: true, plazo: 5 },
+            { id: 'solvencia_tec', nombre: 'Solvencia Técnica', obligatorio: true, subsanable: true, plazo: 5 },
+            { id: 'certificado_ss', nombre: 'Certificado SS', obligatorio: true, subsanable: false },
+            { id: 'certificado_hacienda', nombre: 'Certificado Hacienda', obligatorio: true, subsanable: false },
+            { id: 'seguro_rc', nombre: 'Seguro RC', obligatorio: true, subsanable: true, plazo: 3 },
+            { id: 'iso_9001', nombre: 'ISO 9001', obligatorio: false, subsanable: true, plazo: 10 }
+        ];
+
+        function agregarLog(agente, mensaje, tipo = 'info') {
+            const tiempo = new Date().toLocaleTimeString();
+            const logConsole = document.getElementById('log-console');
+            const logDiv = document.createElement('div');
+            logDiv.className = `log-entry log-${tipo}`;
+            logDiv.innerHTML = `<span style="color: #6b7280;">[${tiempo}]</span> <span style="color: #60a5fa;">[${agente}]</span> ${mensaje}`;
+            logConsole.appendChild(logDiv);
+            logConsole.scrollTop = logConsole.scrollHeight;
+        }
+
+        function activarAgente(agenteId) {
+            document.querySelectorAll('.agente-card').forEach(card => {
+                card.classList.remove('activo');
+                card.querySelector('.agente-estado').textContent = 'Inactivo';
+            });
+            
+            if (agenteId) {
+                const agente = document.getElementById(agenteId);
+                agente.classList.add('activo');
+                agente.querySelector('.agente-estado').textContent = 'Procesando...';
+            }
+        }
+
+        function cargarEmpresas() {
+            empresasParticipantes = empresasEjemplo;
+            estadisticas.totalEmpresas = empresasEjemplo.length;
+            
+            document.getElementById('btn-cargar').disabled = true;
+            document.getElementById('btn-validar').disabled = false;
+            document.getElementById('empresas-panel').style.display = 'block';
+            document.getElementById('log-panel').style.display = 'block';
+            
+            agregarLog('Sistema', `✅ ${empresasEjemplo.length} empresas cargadas para validación`, 'success');
+            mostrarEmpresas();
+            actualizarEstadisticas();
+        }
+
+        function mostrarEmpresas() {
+            const grid = document.getElementById('empresas-grid');
+            grid.innerHTML = '';
+            
+            empresasParticipantes.forEach(empresa => {
+                const card = document.createElement('div');
+                card.className = `empresa-card ${empresa.estadoFinal ? empresa.estadoFinal.toLowerCase() : ''}`;
+                
+                let estadoBadge = '';
+                if (empresa.estadoFinal === 'ADMITIDA') {
+                    estadoBadge = '<span class="badge badge-green">ADMITIDA</span>';
+                } else if (empresa.estadoFinal === 'EXCLUIDA') {
+                    estadoBadge = '<span class="badge badge-red">EXCLUIDA</span>';
+                } else if (empresa.estadoFinal === 'PENDIENTE_SUBSANACION') {
+                    estadoBadge = '<span class="badge badge-yellow">PENDIENTE</span>';
+                }
+                
+                card.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                        <div>
+                            <h3 style="font-weight: bold; font-size: 1.125rem;">${empresa.nombre}</h3>
+                            <p style="font-size: 0.875rem; color: #6b7280;">CIF: ${empresa.cif}</p>
+                        </div>
+                        ${estadoBadge}
+                    </div>
+                    <div class="documentos-grid">
+                        ${Object.keys(empresa.documentos).map(key => {
+                            const doc = empresa.documentos[key];
+                            let statusClass = doc.presente && doc.valido ? 'valido' : 
+                                            doc.presente && !doc.valido ? 'invalido' : 'faltante';
+                            let icon = doc.presente && doc.valido ? '✓' : 
+                                      doc.presente && !doc.valido ? '⚠' : '✗';
+                            return `
+                                <div class="doc-status ${statusClass}">
+                                    <div style="font-size: 1.25rem;">${icon}</div>
+                                    <div style="font-size: 0.625rem; margin-top: 2px;">${key.toUpperCase()}</div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    ${empresa.problemas && empresa.problemas.length > 0 ? `
+                        <div style="border-top: 1px solid #e5e7eb; margin-top: 12px; padding-top: 8px;">
+                            <p style="font-size: 0.75rem; font-weight: bold; margin-bottom: 4px;">Deficiencias:</p>
+                            <ul style="font-size: 0.75rem; list-style: none; padding: 0;">
+                                ${empresa.problemas.slice(0, 3).map(p => `
+                                    <li style="display: flex; align-items: start; gap: 4px;">
+                                        <span style="color: #ef4444;">•</span>
+                                        <span>${p.documento} (${p.tipo})</span>
+                                    </li>
+                                `).join('')}
+                                ${empresa.problemas.length > 3 ? `
+                                    <li style="color: #6b7280;">...y ${empresa.problemas.length - 3} más</li>
+                                ` : ''}
+                            </ul>
+                        </div>
+                    ` : ''}
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+
+        async function ejecutarValidacion() {
+            tiempoInicio = Date.now();
+            document.getElementById('btn-validar').disabled = true;
+            document.getElementById('btn-validar-icon').innerHTML = '<span class="spinner"></span>';
+            document.getElementById('btn-validar-text').textContent = 'Validando con IA...';
+            document.getElementById('log-console').innerHTML = '';
+            requerimientosGenerados = [];
+            
+            agregarLog('Sistema', '🚀 INICIANDO PROCESO DE VALIDACIÓN AUTOMÁTICA', 'info');
+            
+            // Agente Verificador
+            await ejecutarAgenteVerificador();
+            await sleep(500);
+            
+            // Agente Analizador
+            await ejecutarAgenteAnalizador();
+            await sleep(500);
+            
+            // Agente Requerimientos
+            await ejecutarAgenteRequerimientos();
+            await sleep(500);
+            
+            // Agente Supervisor
+            await ejecutarAgenteSupervisor();
+            
+            const tiempoTotal = ((Date.now() - tiempoInicio) / 1000).toFixed(2);
+            document.getElementById('tiempo-valor').textContent = tiempoTotal;
+            document.getElementById('tiempo-procesamiento').style.display = 'block';
+            
+            agregarLog('Sistema', `✅ PROCESO COMPLETADO EN ${tiempoTotal} SEGUNDOS`, 'success');
+            
+            activarAgente(null);
+            document.getElementById('btn-validar-icon').innerHTML = '🤖';
+            document.getElementById('btn-validar-text').textContent = 'Validación Completada';
+            document.getElementById('btn-informe').disabled = false;
+        }
+
+        async function ejecutarAgenteVerificador() {
+            activarAgente('agente-verificador');
+            agregarLog('Agente Verificador', '🔍 Iniciando verificación de completitud documental...', 'info');
+            
+            let documentosRevisados = 0;
+            let erroresDetectados = 0;
+            
+            for (const empresa of empresasParticipantes) {
+                await sleep(500);
+                
+                agregarLog('Agente Verificador', `📋 Analizando documentación de ${empresa.nombre}`, 'info');
+                
+                const problemas = [];
+                
+                documentosRequeridos.forEach(doc => {
+                    documentosRevisados++;
+                    const docEmpresa = empresa.documentos[doc.id];
+                    
+                    if (!docEmpresa || !docEmpresa.presente) {
+                        if (doc.obligatorio) {
+                            problemas.push({
+                                tipo: 'faltante',
+                                documento: doc.nombre,
+                                subsanable: doc.subsanable,
+                                plazo: doc.plazo
+                            });
+                            erroresDetectados++;
+                            agregarLog('Agente Verificador', `❌ ${empresa.nombre}: Falta ${doc.nombre}`, 'error');
+                        }
+                    } else if (!docEmpresa.valido) {
+                        problemas.push({
+                            tipo: 'invalido',
+                            documento: doc.nombre,
+                            subsanable: doc.subsanable,
+                            plazo: doc.plazo
+                        });
+                        erroresDetectados++;
+                        agregarLog('Agente Verificador', `⚠️ ${empresa.nombre}: ${doc.nombre} no válido`, 'warning');
+                    }
+                    
+                    if (doc.id === 'poder' && docEmpresa && docEmpresa.presente && !docEmpresa.bastanteado) {
+                        problemas.push({
+                            tipo: 'incompleto',
+                            documento: 'Poder de Representación',
+                            detalle: 'Falta bastanteo',
+                            subsanable: true,
+                            plazo: 3
+                        });
+                        erroresDetectados++;
+                    }
+                    
+                    if (doc.id === 'solvencia_eco' && docEmpresa && docEmpresa.ratio < 1.2) {
+                        problemas.push({
+                            tipo: 'insuficiente',
+                            documento: 'Solvencia Económica',
+                            detalle: `Ratio ${docEmpresa.ratio} < 1.2 requerido`,
+                            subsanable: false
+                        });
+                        erroresDetectados++;
+                    }
+                });
+                
+                empresa.problemas = problemas;
+                empresa.requiereSubsanacion = problemas.some(p => p.subsanable);
+                
+                if (problemas.length === 0) {
+                    empresa.estado = 'validado';
+                    agregarLog('Agente Verificador', `✅ ${empresa.nombre}: Documentación completa y válida`, 'success');
+                }
+            }
+            
+            estadisticas.documentosRevisados = documentosRevisados;
+            estadisticas.erroresDetectados = erroresDetectados;
+            actualizarEstadisticas();
+            
+            agregarLog('Agente Verificador', 
+                `✅ Verificación completada: ${documentosRevisados} documentos revisados, ${erroresDetectados} errores detectados`, 
+                'success');
+        }
+
+        async function ejecutarAgenteAnalizador() {
+            activarAgente('agente-analizador');
+            agregarLog('Agente Analizador', '🧠 Iniciando análisis profundo de contenido...', 'info');
+            
+            for (const empresa of empresasParticipantes) {
+                if (empresa.estado === 'validado') {
+                    await sleep(400);
+                    
+                    agregarLog('Agente Analizador', `🔬 Analizando coherencia de datos: ${empresa.nombre}`, 'info');
+                    
+                    const incoherencias = [];
+                    
+                    if (empresa.documentos.solvencia_eco.volumen > 2000000 && 
+                        empresa.documentos.seguro_rc.cobertura < 1000000) {
+                        incoherencias.push('Cobertura de seguro RC insuficiente para volumen de negocio');
+                    }
+                    
+                    if (empresa.documentos.solvencia_tec.proyectos > 5 && 
+                        !empresa.documentos.iso_9001.presente) {
+                        incoherencias.push('Alta experiencia sin certificación de calidad');
+                    }
+                    
+                    const scoreConfianza = Math.random() * 30 + 70;
+                    
+                    empresa.analisisIA = {
+                        scoreConfianza: scoreConfianza.toFixed(1),
+                        incoherencias,
+                        riesgo: scoreConfianza < 80 ? 'medio' : 'bajo'
+                    };
+                    
+                    if (incoherencias.length > 0) {
+                        agregarLog('Agente Analizador', 
+                            `⚠️ ${empresa.nombre}: ${incoherencias.length} incoherencias detectadas`, 
+                            'warning');
+                    } else {
+                        agregarLog('Agente Analizador', 
+                            `✅ ${empresa.nombre}: Análisis coherente (Confianza: ${scoreConfianza.toFixed(1)}%)`, 
+                            'success');
+                    }
+                }
+            }
+            
+            agregarLog('Agente Analizador', '✅ Análisis de contenido completado', 'success');
+        }
+
+        async function ejecutarAgenteRequerimientos() {
+            activarAgente('agente-requerimientos');
+            agregarLog('Agente Requerimientos', '📝 Generando requerimientos de subsanación...', 'info');
+            
+            requerimientosGenerados = [];
+            
+            for (const empresa of empresasParticipantes) {
+                if (empresa.requiereSubsanacion) {
+                    await sleep(300);
+                    
+                    const problemasSubsanables = empresa.problemas.filter(p => p.subsanable);
+                    
+                    if (problemasSubsanables.length > 0) {
+                        const requerimiento = {
+                            id: Date.now() + empresa.id,
+                            empresa: empresa.nombre,
+                            cif: empresa.cif,
+                            email: empresa.email,
+                            plazo: Math.max(...problemasSubsanables.map(p => p.plazo || 0)),
+                            deficiencias: problemasSubsanables
+                        };
+                        
+                        requerimientosGenerados.push(requerimiento);
+                        
+                        agregarLog('Agente Requerimientos', 
+                            `📧 Requerimiento generado para ${empresa.nombre} (Plazo: ${requerimiento.plazo} días)`, 
+                            'info');
+                    }
+                }
+            }
+            
+            estadisticas.requerimientosEnviados = requerimientosGenerados.length;
+            actualizarEstadisticas();
+            
+            if (requerimientosGenerados.length > 0) {
+                document.getElementById('requerimientos-panel').style.display = 'block';
+                mostrarRequerimientos();
+            }
+            
+            agregarLog('Agente Requerimientos', 
+                `✅ ${requerimientosGenerados.length} requerimientos generados y listos para envío`, 
+                'success');
+        }
+
+        async function ejecutarAgenteSupervisor() {
+            activarAgente('agente-supervisor');
+            agregarLog('Agente Supervisor', '⚖️ Tomando decisiones finales de admisión/exclusión...', 'info');
+            
+            let admitidas = 0;
+            let excluidas = 0;
+            
+            for (const empresa of empresasParticipantes) {
+                await sleep(200);
+                
+                const problemasNoSubsanables = empresa.problemas?.filter(p => !p.subsanable) || [];
+                
+                if (empresa.estado === 'validado' && problemasNoSubsanables.length === 0) {
+                    empresa.estadoFinal = 'ADMITIDA';
+                    admitidas++;
+                    agregarLog('Agente Supervisor', 
+                        `✅ ${empresa.nombre}: ADMITIDA al procedimiento`, 
+                        'success');
+                } else if (problemasNoSubsanables.length > 0) {
+                    empresa.estadoFinal = 'EXCLUIDA';
+                    empresa.motivoExclusion = problemasNoSubsanables.map(p => p.documento).join(', ');
+                    excluidas++;
+                    agregarLog('Agente Supervisor', 
+                        `❌ ${empresa.nombre}: EXCLUIDA - ${empresa.motivoExclusion}`, 
+                        'error');
+                } else if (empresa.requiereSubsanacion) {
+                    empresa.estadoFinal = 'PENDIENTE_SUBSANACION';
+                    agregarLog('Agente Supervisor', 
+                        `⏳ ${empresa.nombre}: Pendiente de subsanación`, 
+                        'warning');
+                }
+            }
+            
+            estadisticas.empresasAdmitidas = admitidas;
+            estadisticas.empresasExcluidas = excluidas;
+            actualizarEstadisticas();
+            mostrarEmpresas();
+            
+            agregarLog('Agente Supervisor', 
+                `✅ Decisión final: ${admitidas} admitidas, ${excluidas} excluidas, ${empresasParticipantes.length - admitidas - excluidas} pendientes`, 
+                'success');
+        }
+
+        function mostrarRequerimientos() {
+            const grid = document.getElementById('requerimientos-grid');
+            grid.innerHTML = '';
+            
+            requerimientosGenerados.forEach(req => {
+                const card = document.createElement('div');
+                card.className = 'requerimiento-card';
+                card.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
+                        <div>
+                            <h4 style="font-weight: bold;">${req.empresa}</h4>
+                            <p style="font-size: 0.875rem; color: #6b7280;">CIF: ${req.cif}</p>
+                        </div>
+                        <span class="badge badge-yellow">Plazo: ${req.plazo} días</span>
+                    </div>
+                    <div style="margin: 12px 0;">
+                        ${req.deficiencias.map(def => `
+                            <div style="font-size: 0.875rem; margin-bottom: 4px;">
+                                <span style="font-weight: 600;">• ${def.documento}</span>
+                                ${def.detalle ? `<span style="color: #6b7280;"> - ${def.detalle}</span>` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div style="display: flex; gap: 8px; margin-top: 12px;">
+                        <button onclick="alert('En un sistema real, aquí se enviaría el requerimiento por email/notificación electrónica')" 
+                                style="flex: 1; background: #f59e0b; color: white; padding: 8px 12px; border-radius: 4px; border: none; cursor: pointer; font-size: 0.875rem; font-weight: 500;">
+                            📧 Enviar
+                        </button>
+                        <button onclick="alert('Plantilla de requerimiento generada según LCSP')" 
+                                style="flex: 1; background: #6b7280; color: white; padding: 8px 12px; border-radius: 4px; border: none; cursor: pointer; font-size: 0.875rem; font-weight: 500;">
+                            👁 Ver
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function actualizarEstadisticas() {
+            document.getElementById('stat-total').textContent = estadisticas.totalEmpresas;
+            document.getElementById('stat-docs').textContent = estadisticas.documentosRevisados;
+            document.getElementById('stat-errores').textContent = estadisticas.erroresDetectados;
+            document.getElementById('stat-requerimientos').textContent = estadisticas.requerimientosEnviados;
+            document.getElementById('stat-admitidas').textContent = estadisticas.empresasAdmitidas;
+            document.getElementById('stat-excluidas').textContent = estadisticas.empresasExcluidas;
+        }
+
+        function generarInforme() {
+            const fecha = new Date();
+            const tiempoTotal = document.getElementById('tiempo-valor').textContent;
+            
+            const informe = `INFORME DE VALIDACIÓN DOCUMENTAL AUTOMÁTICA
+=========================================================
+Expediente: SDA-2024-DEMO
+Fecha: ${fecha.toLocaleDateString()} ${fecha.toLocaleTimeString()}
+Sistema: Validación Agéntica con IA v2.0
+Tiempo de procesamiento: ${tiempoTotal} segundos
+
+=========================================================
+RESUMEN EJECUTIVO
+=========================================================
+Total empresas procesadas: ${estadisticas.totalEmpresas}
+Empresas ADMITIDAS: ${estadisticas.empresasAdmitidas}
+Pendientes de subsanación: ${empresasParticipantes.filter(e => e.estadoFinal === 'PENDIENTE_SUBSANACION').length}
+Empresas EXCLUIDAS: ${estadisticas.empresasExcluidas}
+
+Documentos revisados: ${estadisticas.documentosRevisados}
+Errores detectados: ${estadisticas.erroresDetectados}
+Requerimientos generados: ${estadisticas.requerimientosEnviados}
+
+=========================================================
+Documento generado automáticamente por el Sistema SDA
+=========================================================`;
+            
+            const blob = new Blob([informe], { type: 'text/plain;charset=utf-8' });
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Informe_Validacion_SDA_${fecha.getFullYear()}${(fecha.getMonth()+1).toString().padStart(2,'0')}${fecha.getDate().toString().padStart(2,'0')}.txt`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            window.URL.revokeObjectURL(url);
+            
+            agregarLog('Sistema', '✅ Informe generado y descargado correctamente', 'success');
+        }
+
+        function reiniciarSistema() {
+            empresasParticipantes = [];
+            requerimientosGenerados = [];
+            estadisticas = {
+                totalEmpresas: 0,
+                documentosRevisados: 0,
+                erroresDetectados: 0,
+                requerimientosEnviados: 0,
+                empresasAdmitidas: 0,
+                empresasExcluidas: 0
+            };
+            
+            document.getElementById('btn-cargar').disabled = false;
+            document.getElementById('btn-validar').disabled = true;
+            document.getElementById('btn-informe').disabled = true;
+            document.getElementById('btn-validar-icon').innerHTML = '🤖';
+            document.getElementById('btn-validar-text').textContent = 'Ejecutar Validación Completa';
+            
+            document.getElementById('empresas-panel').style.display = 'none';
+            document.getElementById('requerimientos-panel').style.display = 'none';
+            document.getElementById('log-panel').style.display = 'none';
+            document.getElementById('tiempo-procesamiento').style.display = 'none';
+            
+            activarAgente(null);
+            actualizarEstadisticas();
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+    </script>
+</body>
+</html>

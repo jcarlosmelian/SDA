@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Centro de Control IA-SDA</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(to bottom right, #f9fafb, #f3f4f6);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: white;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .title-section h1 {
+            font-size: 1.5rem;
+            color: #1f2937;
+        }
+
+        .title-section p {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .control-btn {
+            padding: 8px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .control-btn:hover {
+            background: #dbeafe;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: #f0fdf4;
+            border-radius: 8px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            padding: 24px;
+            transition: all 0.3s;
+        }
+
+        .kpi-card:hover {
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .kpi-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+
+        .kpi-trend {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .trend-up {
+            color: #10b981;
+        }
+
+        .trend-down {
+            color: #ef4444;
+        }
+
+        .kpi-label {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin-bottom: 4px;
+        }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .kpi-unit {
+            font-size: 1.125rem;
+            color: #6b7280;
+            font-weight: normal;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 24px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            padding: 24px;
+        }
+
+        .panel h2 {
+            font-size: 1.125rem;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .expediente-item {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+            transition: all 0.3s;
+        }
+
+        .expediente-item:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .expediente-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .expediente-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .fase-icon {
+            font-size: 1.5rem;
+        }
+
+        .expediente-id {
+            font-size: 0.875rem;
+            font-weight: bold;
+        }
+
+        .expediente-nombre {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #4f46e5, #7c3aed);
+            transition: width 0.5s;
+        }
+
+        .sistema-item {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: all 0.3s;
+        }
+
+        .sistema-item:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .sistema-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .sistema-nombre {
+            font-weight: 500;
+            color: #1f2937;
+        }
+
+        .sistema-status {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .carga-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.875rem;
+            margin-bottom: 4px;
+        }
+
+        .carga-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .carga-fill {
+            height: 100%;
+            transition: width 0.5s, background-color 0.5s;
+        }
+
+        .carga-baja {
+            background: #10b981;
+        }
+
+        .carga-media {
+            background: #f59e0b;
+        }
+
+        .carga-alta {
+            background: #ef4444;
+        }
+
+        .alerta-item {
+            padding: 12px;
+            border-left: 4px solid;
+            border-radius: 4px;
+            margin-bottom: 12px;
+        }
+
+        .alerta-warning {
+            background: #fef3c7;
+            border-color: #f59e0b;
+        }
+
+        .alerta-info {
+            background: #dbeafe;
+            border-color: #3b82f6;
+        }
+
+        .alerta-success {
+            background: #dcfce7;
+            border-color: #10b981;
+        }
+
+        .alerta-mensaje {
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .alerta-tiempo {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .actividad-item {
+            display: flex;
+            align-items: start;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .actividad-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .actividad-content {
+            flex: 1;
+        }
+
+        .actividad-desc {
+            font-size: 0.875rem;
+            color: #1f2937;
+        }
+
+        .actividad-tiempo {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .metricas-grid {
+            display: grid;
+            gap: 16px;
+        }
+
+        .metrica-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.875rem;
+            margin-bottom: 4px;
+        }
+
+        .metrica-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .metrica-fill {
+            height: 100%;
+            background: linear-gradient(to right, #10b981, #059669);
+            transition: width 0.5s;
+        }
+
+        .stats-mini {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            padding-top: 8px;
+        }
+
+        .stat-mini {
+            text-align: center;
+            padding: 12px;
+            background: #f9fafb;
+            border-radius: 8px;
+        }
+
+        .stat-mini-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4f46e5;
+        }
+
+        .stat-mini-label {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #4f46e5;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover {
+            color: #4338ca;
+        }
+
+        @media (max-width: 1024px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="logo">🧠</div>
+                <div class="title-section">
+                    <h1>Centro de Control IA-SDA</h1>
+                    <p>Sistema Integral de Gestión Inteligente</p>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <div class="status-indicator">
+                    <span class="status-dot"></span>
+                    <span style="font-size: 0.875rem; font-weight: 500;">Sistema Activo</span>
+                </div>
+                <button class="control-btn" onclick="toggleSistema()" style="background: #fee2e2;">
+                    <span id="toggle-icon">⏸️</span>
+                </button>
+                <button class="control-btn" onclick="toggleActualizacion()" style="background: #dbeafe;">
+                    <span id="refresh-icon">🔄</span>
+                </button>
+                <button class="control-btn" style="background: #f3f4f6;">
+                    <span>⚙️</span>
+                </button>
+                <button class="control-btn" style="background: #f3f4f6; position: relative;">
+                    <span>🔔</span>
+                    <span style="position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; background: #ef4444; border-radius: 50%;"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <a href="index.html" class="back-link">← Volver al menú principal</a>
+        
+        <!-- KPIs Principales -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div class="kpi-icon" style="background: linear-gradient(135deg, #3b82f6, #2563eb);">
+                        📄
+                    </div>
+                    <div class="kpi-trend trend-up">
+                        <span>↑</span>
+                        <span>15%</span>
+                    </div>
+                </div>
+                <div>
+                    <p class="kpi-label">Expedientes Hoy</p>
+                    <p class="kpi-value">
+                        <span id="kpi-expedientes">12</span>
+                    </p>
+                </div>
+            </div>
+            
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div class="kpi-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+                        ⏰
+                    </div>
+                    <div class="kpi-trend trend-down">
+                        <span>↓</span>
+                        <span>12%</span>
+                    </div>
+                </div>
+                <div>
+                    <p class="kpi-label">Tiempo Medio</p>
+                    <p class="kpi-value">
+                        <span id="kpi-tiempo">42</span>
+                        <span class="kpi-unit">días</span>
+                    </p>
+                </div>
+            </div>
+            
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div class="kpi-icon" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">
+                        ⚡
+                    </div>
+                    <div class="kpi-trend trend-up">
+                        <span>↑</span>
+                        <span>8%</span>
+                    </div>
+                </div>
+                <div>
+                    <p class="kpi-label">Automatización</p>
+                    <p class="kpi-value">
+                        <span id="kpi-automatizacion">87</span>
+                        <span class="kpi-unit">%</span>
+                    </p>
+                </div>
+            </div>
+            
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div class="kpi-icon" style="background: linear-gradient(135deg, #f59e0b, #f97316);">
+                        📈
+                    </div>
+                    <div class="kpi-trend trend-up">
+                        <span>↑</span>
+                        <span>22%</span>
+                    </div>
+                </div>
+                <div>
+                    <p class="kpi-label">Ahorro Mensual</p>
+                    <p class="kpi-value">
+                        <span id="kpi-ahorro">158</span>
+                        <span class="kpi-unit">K€</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grid Principal -->
+        <div class="main-grid">
+            <!-- Columna Izquierda - Expedientes Activos -->
+            <div>
+                <div class="panel" style="margin-bottom: 24px;">
+                    <h2>
+                        <span style="color: #4f46e5;">📊</span>
+                        Expedientes Activos
+                    </h2>
+                    <div id="expedientes-lista"></div>
+                </div>
+                
+                <!-- Alertas del Sistema -->
+                <div class="panel">
+                    <h2>
+                        <span style="color: #f59e0b;">⚠️</span>
+                        Alertas del Sistema
+                    </h2>
+                    <div id="alertas-lista">
+                        <div class="alerta-item alerta-warning">
+                            <p class="alerta-mensaje">Posible baja anormal detectada en SDA-2024-002</p>
+                            <p class="alerta-tiempo">Hace 2 min</p>
+                        </div>
+                        <div class="alerta-item alerta-info">
+                            <p class="alerta-mensaje">3 consultas pendientes de respuesta</p>
+                            <p class="alerta-tiempo">Hace 15 min</p>
+                        </div>
+                        <div class="alerta-item alerta-success">
+                            <p class="alerta-mensaje">Validación completada para 5 empresas</p>
+                            <p class="alerta-tiempo">Hace 1 hora</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna Central - Sistemas IA -->
+            <div>
+                <div class="panel" style="margin-bottom: 24px;">
+                    <h2>
+                        <span style="color: #7c3aed;">💻</span>
+                        Sistemas IA Activos
+                    </h2>
+                    <div id="sistemas-lista"></div>
+                </div>
+                
+                <!-- Métricas del Sistema -->
+                <div class="panel">
+                    <h2>
+                        <span style="color: #10b981;">📈</span>
+                        Métricas del Sistema
+                    </h2>
+                    <div class="metricas-grid">
+                        <div>
+                            <div class="metrica-item">
+                                <span>CPU</span>
+                                <span style="font-weight: 500;"><span id="cpu-value">45</span>%</span>
+                            </div>
+                            <div class="metrica-bar">
+                                <div id="cpu-bar" class="metrica-fill" style="width: 45%; background: linear-gradient(to right, #10b981, #059669);"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="metrica-item">
+                                <span>Memoria</span>
+                                <span style="font-weight: 500;"><span id="mem-value">62</span>%</span>
+                            </div>
+                            <div class="metrica-bar">
+                                <div id="mem-bar" class="metrica-fill" style="width: 62%; background: linear-gradient(to right, #3b82f6, #2563eb);"></div>
+                            </div>
+                        </div>
+                        <div class="stats-mini">
+                            <div class="stat-mini">
+                                <p class="stat-mini-value" id="api-calls">4523</p>
+                                <p class="stat-mini-label">API Calls</p>
+                            </div>
+                            <div class="stat-mini" style="background: #dcfce7;">
+                                <p class="stat-mini-value" style="color: #16a34a;">99.98%</p>
+                                <p class="stat-mini-label">Uptime</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna Derecha - Actividad y Estadísticas -->
+            <div>
+                <!-- Procesamiento en Tiempo Real -->
+                <div class="panel" style="margin-bottom: 24px;">
+                    <h2>
+                        <span style="color: #3b82f6;">💾</span>
+                        Procesamiento en Tiempo Real
+                    </h2>
+                    <div style="display: flex; flex-direction: column; gap: 16px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #dbeafe; border-radius: 8px;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span>📄</span>
+                                <span style="font-size: 0.875rem; font-weight: 500;">Documentos</span>
+                            </div>
+                            <span style="font-size: 1.25rem; font-weight: bold; color: #2563eb;" id="stat-documentos">1847</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #dcfce7; border-radius: 8px;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span>💬</span>
+                                <span style="font-size: 0.875rem; font-weight: 500;">Consultas</span>
+                            </div>
+                            <span style="font-size: 1.25rem; font-weight: bold; color: #16a34a;" id="stat-consultas">234</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #f3e8ff; border-radius: 8px;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span>👥</span>
+                                <span style="font-size: 0.875rem; font-weight: 500;">Satisfacción</span>
+                            </div>
+                            <span style="font-size: 1.25rem; font-weight: bold; color: #7c3aed;">4.6/5</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Actividad Reciente -->
+                <div class="panel" style="margin-bottom: 24px;">
+                    <h2>
+                        <span style="color: #6b7280;">⏰</span>
+                        Actividad Reciente
+                    </h2>
+                    <div id="actividad-lista">
+                        <div class="actividad-item">
+                            <div class="actividad-icon" style="color: #10b981;">✅</div>
+                            <div class="actividad-content">
+                                <p class="actividad-desc">Documentación validada - TechCorp S.A.</p>
+                                <p class="actividad-tiempo">09:45</p>
+                            </div>
+                        </div>
+                        <div class="actividad-item">
+                            <div class="actividad-icon" style="color: #3b82f6;">💬</div>
+                            <div class="actividad-content">
+                                <p class="actividad-desc">Consulta respondida automáticamente</p>
+                                <p class="actividad-tiempo">09:42</p>
+                            </div>
+                        </div>
+                        <div class="actividad-item">
+                            <div class="actividad-icon" style="color: #7c3aed;">📈</div>
+                            <div class="actividad-content">
+                                <p class="actividad-desc">Evaluación técnica completada - SDA-2024-003</p>
+                                <p class="actividad-tiempo">09:38</p>
+                            </div>
+                        </div>
+                        <div class="actividad-item">
+                            <div class="actividad-icon" style="color: #f59e0b;">⚠️</div>
+                            <div class="actividad-content">
+                                <p class="actividad-desc">Baja anormal detectada - CloudExperts</p>
+                                <p class="actividad-tiempo">09:35</p>
+                            </div>
+                        </div>
+                        <div class="actividad-item">
+                            <div class="actividad-icon" style="color: #4f46e5;">🛡️</div>
+                            <div class="actividad-content">
+                                <p class="actividad-desc">Propuesta de adjudicación generada</p>
+                                <p class="actividad-tiempo">09:30</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Control Rápido -->
+                <div class="panel" style="background: linear-gradient(135deg, #4f46e5, #7c3aed); color: white;">
+                    <h2 style="color: white;">Control Rápido</h2>
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        <button onclick="nuevaLicitacion()" style="width: 100%; padding: 12px; background: rgba(255,255,255,0.2); backdrop-filter: blur(10px); border: none; border-radius: 8px; color: white; font-weight: 500; cursor: pointer; text-align: left; display: flex; justify-content: space-between; align-items: center;">
+                            <span>Nueva Licitación</span>
+                            <span>→</span>
+                        </button>
+                        <button onclick="generarInformeDashboard()" style="width: 100%; padding: 12px; background: rgba(255,255,255,0.2); backdrop-filter: blur(10px); border: none; border-radius: 8px; color: white; font-weight: 500; cursor: pointer; text-align: left; display: flex; justify-content: space-between; align-items: center;">
+                            <span>Ver Informes</span>
+                            <span>👁</span>
+                        </button>
+                        <button onclick="configurarIA()" style="width: 100%; padding: 12px; background: rgba(255,255,255,0.2); backdrop-filter: blur(10px); border: none; border-radius: 8px; color: white; font-weight: 500; cursor: pointer; text-align: left; display: flex; justify-content: space-between; align-items: center;">
+                            <span>Configuración IA</span>
+                            <span>⚙️</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Estado global
+        let sistemaActivo = true;
+        let actualizacionAutomatica = true;
+        let intervaloActualizacion = null;
+        let expedientesActivos = [
+            { id: 'SDA-2024-001', fase: 'evaluacion', progreso: 75, estado: 'normal', nombre: 'Servicios Cloud' },
+            { id: 'SDA-2024-002', fase: 'validacion', progreso: 45, estado: 'alerta', nombre: 'Desarrollo Software' },
+            { id: 'SDA-2024-003', fase: 'licitacion', progreso: 90, estado: 'normal', nombre: 'Consultoría TI' },
+            { id: 'SDA-2024-004', fase: 'adjudicacion', progreso: 95, estado: 'normal', nombre: 'Infraestructura' },
+            { id: 'SDA-2024-005', fase: 'preparacion', progreso: 15, estado: 'normal', nombre: 'Ciberseguridad' }
+        ];
+        
+        let sistemasIA = [
+            { nombre: 'Clasificador CPV', carga: 45 },
+            { nombre: 'Validador Documental', carga: 78 },
+            { nombre: 'Evaluador de Ofertas', carga: 62 },
+            { nombre: 'Chatbot 24/7', carga: 31 },
+            { nombre: 'Predictor de Riesgos', carga: 25 },
+            { nombre: 'Orquestador Principal', carga: 55 }
+        ];
+
+        function getFaseIcon(fase) {
+            switch(fase) {
+                case 'preparacion': return '📋';
+                case 'licitacion': return '📢';
+                case 'validacion': return '✅';
+                case 'evaluacion': return '📊';
+                case 'adjudicacion': return '🏆';
+                default: return '📄';
+            }
+        }
+
+        function mostrarExpedientes() {
+            const lista = document.getElementById('expedientes-lista');
+            lista.innerHTML = '';
+            
+            expedientesActivos.forEach(exp => {
+                const item = document.createElement('div');
+                item.className = 'expediente-item';
+                item.innerHTML = `
+                    <div class="expediente-header">
+                        <div class="expediente-info">
+                            <span class="fase-icon">${getFaseIcon(exp.fase)}</span>
+                            <div>
+                                <p class="expediente-id">${exp.id}</p>
+                                <p class="expediente-nombre">${exp.nombre}</p>
+                            </div>
+                        </div>
+                        ${exp.estado === 'alerta' ? '<span style="color: #f59e0b;">⚠️</span>' : ''}
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 4px;">
+                        <span style="color: #6b7280;">Fase: ${exp.fase}</span>
+                        <span style="font-weight: 500;">${exp.progreso.toFixed(0)}%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${exp.progreso}%;"></div>
+                    </div>
+                `;
+                lista.appendChild(item);
+            });
+        }
+
+        function mostrarSistemas() {
+            const lista = document.getElementById('sistemas-lista');
+            lista.innerHTML = '';
+            
+            sistemasIA.forEach(sistema => {
+                const item = document.createElement('div');
+                item.className = 'sistema-item';
+                
+                let cargaClass = 'carga-baja';
+                if (sistema.carga > 70) cargaClass = 'carga-alta';
+                else if (sistema.carga > 50) cargaClass = 'carga-media';
+                
+                item.innerHTML = `
+                    <div class="sistema-header">
+                        <span class="sistema-nombre">${sistema.nombre}</span>
+                        <span class="sistema-status"></span>
+                    </div>
+                    <div class="carga-info">
+                        <span style="color: #6b7280;">Carga CPU</span>
+                        <span style="font-weight: 500;">${sistema.carga}%</span>
+                    </div>
+                    <div class="carga-bar">
+                        <div class="carga-fill ${cargaClass}" style="width: ${sistema.carga}%;"></div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 0.875rem;">
+                        <span style="color: #6b7280;">Procesados</span>
+                        <span style="font-weight: bold; color: #4f46e5;">${Math.floor(Math.random() * 1000 + 100)}</span>
+                    </div>
+                `;
+                lista.appendChild(item);
+            });
+        }
+
+        function actualizarDatos() {
+            if (!sistemaActivo) return;
+            
+            // Actualizar KPIs
+            const expedientes = document.getElementById('kpi-expedientes');
+            const automatizacion = document.getElementById('kpi-automatizacion');
+            const documentos = document.getElementById('stat-documentos');
+            const consultas = document.getElementById('stat-consultas');
+            const apiCalls = document.getElementById('api-calls');
+            
+            // Simular cambios sutiles
+            if (Math.random() > 0.7) {
+                expedientes.textContent = parseInt(expedientes.textContent) + Math.floor(Math.random() * 2);
+            }
+            
+            const autoValue = parseFloat(automatizacion.textContent);
+            automatizacion.textContent = Math.min(95, autoValue + (Math.random() - 0.3)).toFixed(1);
+            
+            documentos.textContent = parseInt(documentos.textContent) + Math.floor(Math.random() * 5);
+            consultas.textContent = parseInt(consultas.textContent) + Math.floor(Math.random() * 2);
+            apiCalls.textContent = parseInt(apiCalls.textContent) + Math.floor(Math.random() * 50);
+            
+            // Actualizar progreso de expedientes
+            expedientesActivos.forEach(exp => {
+                exp.progreso = Math.min(100, exp.progreso + Math.random() * 2);
+            });
+            mostrarExpedientes();
+            
+            // Actualizar carga de sistemas
+            sistemasIA.forEach(sistema => {
+                sistema.carga = Math.max(10, Math.min(95, sistema.carga + (Math.random() - 0.5) * 10));
+            });
+            mostrarSistemas();
+            
+            // Actualizar métricas
+            const cpuValue = document.getElementById('cpu-value');
+            const cpuBar = document.getElementById('cpu-bar');
+            const memValue = document.getElementById('mem-value');
+            const memBar = document.getElementById('mem-bar');
+            
+            const newCpu = Math.max(20, Math.min(90, parseInt(cpuValue.textContent) + (Math.random() - 0.5) * 5));
+            const newMem = Math.max(30, Math.min(85, parseInt(memValue.textContent) + (Math.random() - 0.5) * 3));
+            
+            cpuValue.textContent = Math.floor(newCpu);
+            cpuBar.style.width = newCpu + '%';
+            memValue.textContent = Math.floor(newMem);
+            memBar.style.width = newMem + '%';
+        }
+
+        function toggleSistema() {
+            sistemaActivo = !sistemaActivo;
+            const icon = document.getElementById('toggle-icon');
+            icon.textContent = sistemaActivo ? '⏸️' : '▶️';
+            
+            if (!sistemaActivo && intervaloActualizacion) {
+                clearInterval(intervaloActualizacion);
+                intervaloActualizacion = null;
+            } else if (sistemaActivo && actualizacionAutomatica) {
+                iniciarActualizacion();
+            }
+        }
+
+        function toggleActualizacion() {
+            actualizacionAutomatica = !actualizacionAutomatica;
+            const icon = document.getElementById('refresh-icon');
+            icon.style.animation = actualizacionAutomatica ? 'spin 2s linear infinite' : 'none';
+            
+            if (actualizacionAutomatica && sistemaActivo) {
+                iniciarActualizacion();
+            } else if (!actualizacionAutomatica && intervaloActualizacion) {
+                clearInterval(intervaloActualizacion);
+                intervaloActualizacion = null;
+            }
+        }
+
+        function iniciarActualizacion() {
+            if (intervaloActualizacion) clearInterval(intervaloActualizacion);
+            intervaloActualizacion = setInterval(actualizarDatos, 3000);
+        }
+
+        function nuevaLicitacion() {
+            const nuevoId = `SDA-2024-${String(expedientesActivos.length + 1).padStart(3, '0')}`;
+            expedientesActivos.push({
+                id: nuevoId,
+                fase: 'preparacion',
+                progreso: 0,
+                estado: 'normal',
+                nombre: `Nueva Licitación ${new Date().toLocaleTimeString()}`
+            });
+            
+            // Actualizar KPI
+            const expedientes = document.getElementById('kpi-expedientes');
+            expedientes.textContent = parseInt(expedientes.textContent) + 1;
+            
+            mostrarExpedientes();
+            alert(`Nueva licitación ${nuevoId} creada exitosamente`);
+        }
+
+        function generarInformeDashboard() {
+            const fecha = new Date();
+            const informe = `INFORME DE ESTADO DEL SISTEMA IA-SDA
+=====================================
+Fecha: ${fecha.toLocaleString()}
+
+EXPEDIENTES ACTIVOS: ${expedientesActivos.length}
+${expedientesActivos.map(exp => `
+- ${exp.id}: ${exp.nombre}
+  Fase: ${exp.fase} | Progreso: ${exp.progreso.toFixed(0)}%
+  Estado: ${exp.estado}`).join('\n')}
+
+KPIs PRINCIPALES:
+- Expedientes Hoy: ${document.getElementById('kpi-expedientes').textContent}
+- Tiempo Medio: ${document.getElementById('kpi-tiempo').textContent} días
+- Automatización: ${document.getElementById('kpi-automatizacion').textContent}%
+- Ahorro Mensual: €${document.getElementById('kpi-ahorro').textContent}K
+
+MÉTRICAS DEL SISTEMA:
+- CPU: ${document.getElementById('cpu-value').textContent}%
+- Memoria: ${document.getElementById('mem-value').textContent}%
+- API Calls: ${document.getElementById('api-calls').textContent}
+- Uptime: 99.98%
+
+=====================================
+Informe generado automáticamente
+`;
+            
+            const blob = new Blob([informe], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Informe_Dashboard_${fecha.toISOString().slice(0,10)}.txt`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            window.URL.revokeObjectURL(url);
+            
+            alert('Informe de estado generado y descargado');
+        }
+
+        function configurarIA() {
+            const config = prompt(`CONFIGURACIÓN DE SISTEMAS IA
+=============================
+Ajuste los umbrales de automatización:
+
+1. Umbral de confianza mínima (actual: 80%)
+2. Tiempo máximo de procesamiento (actual: 60s)
+3. Número máximo de reintentos (actual: 3)
+4. Modo de operación (actual: Automático)
+
+Ingrese el número de opción a modificar (1-4):`, '1');
+            
+            if (config) {
+                alert(`Configuración actualizada correctamente`);
+            }
+        }
+
+        // Estilo para animación de rotación
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes spin {
+                to { transform: rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Inicializar
+        mostrarExpedientes();
+        mostrarSistemas();
+        
+        if (actualizacionAutomatica) {
+            iniciarActualizacion();
+        }
+    </script>
+</body>
+</html>

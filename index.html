@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema SDA - Simuladores de Contratación Pública con IA</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 50px;
+            animation: fadeInDown 1s ease;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+
+        .simulators-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .simulator-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            animation: fadeInUp 1s ease;
+            animation-fill-mode: both;
+        }
+
+        .simulator-card:nth-child(1) { animation-delay: 0.1s; }
+        .simulator-card:nth-child(2) { animation-delay: 0.2s; }
+        .simulator-card:nth-child(3) { animation-delay: 0.3s; }
+
+        .simulator-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.15);
+        }
+
+        .simulator-icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .simulator-title {
+            font-size: 1.5em;
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .simulator-description {
+            color: #718096;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .simulator-features {
+            list-style: none;
+            padding: 0;
+        }
+
+        .simulator-features li {
+            padding: 8px 0;
+            color: #4a5568;
+            font-size: 0.95em;
+            display: flex;
+            align-items: center;
+        }
+
+        .simulator-features li:before {
+            content: "✅";
+            margin-right: 10px;
+        }
+
+        .launch-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 10px;
+            border: none;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-block;
+            margin-top: 15px;
+            text-decoration: none;
+        }
+
+        .launch-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 50px;
+            opacity: 0.9;
+        }
+
+        .tech-badges {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: #f7fafc;
+            color: #4a5568;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            border: 1px solid #e2e8f0;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .simulators-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #10b981;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin-bottom: 20px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="status-indicator">
+                <span class="status-dot"></span>
+                Sistema Activo
+            </div>
+            <h1>🚀 Sistema SDA</h1>
+            <p>Plataforma de Simuladores de Contratación Pública con Inteligencia Artificial</p>
+        </div>
+
+        <div class="simulators-grid">
+            <!-- Simulador 1: Evaluación -->
+            <a href="simulador-evaluacion.html" class="simulator-card">
+                <span class="simulator-icon">🧠</span>
+                <h2 class="simulator-title">Evaluación Automática SDA</h2>
+                <p class="simulator-description">
+                    Sistema inteligente de evaluación de ofertas con IA avanzada para automatizar 
+                    el proceso de valoración técnica y económica.
+                </p>
+                <ul class="simulator-features">
+                    <li>Evaluación automática con criterios configurables</li>
+                    <li>Detección inteligente de bajas anormales</li>
+                    <li>Análisis de coherencia y puntuación</li>
+                    <li>Generación automática de informes</li>
+                </ul>
+                <div class="tech-badges">
+                    <span class="badge">React</span>
+                    <span class="badge">IA Predictiva</span>
+                    <span class="badge">LCSP</span>
+                </div>
+                <span class="launch-button">Iniciar Simulador →</span>
+            </a>
+
+            <!-- Simulador 2: Validación Documental -->
+            <a href="simulador-validacion.html" class="simulator-card">
+                <span class="simulator-icon">🤖</span>
+                <h2 class="simulator-title">Validación Documental Agéntica</h2>
+                <p class="simulator-description">
+                    Sistema multi-agente autónomo para validación y subsanación automática 
+                    de documentación en procesos de licitación.
+                </p>
+                <ul class="simulator-features">
+                    <li>4 agentes especializados trabajando en paralelo</li>
+                    <li>Verificación exhaustiva de documentación</li>
+                    <li>Generación automática de requerimientos</li>
+                    <li>Trazabilidad completa del proceso</li>
+                </ul>
+                <div class="tech-badges">
+                    <span class="badge">Multi-Agente</span>
+                    <span class="badge">NLP</span>
+                    <span class="badge">Blockchain</span>
+                </div>
+                <span class="launch-button">Iniciar Simulador →</span>
+            </a>
+
+            <!-- Simulador 3: Dashboard Control -->
+            <a href="dashboard-control.html" class="simulator-card">
+                <span class="simulator-icon">📊</span>
+                <h2 class="simulator-title">Centro de Control IA-SDA</h2>
+                <p class="simulator-description">
+                    Dashboard integral en tiempo real para monitorización y control 
+                    de todos los sistemas de contratación inteligente.
+                </p>
+                <ul class="simulator-features">
+                    <li>Monitorización en tiempo real de expedientes</li>
+                    <li>KPIs y métricas de rendimiento</li>
+                    <li>Control de sistemas IA activos</li>
+                    <li>Análisis predictivo y alertas</li>
+                </ul>
+                <div class="tech-badges">
+                    <span class="badge">Real-time</span>
+                    <span class="badge">Analytics</span>
+                    <span class="badge">Cloud</span>
+                </div>
+                <span class="launch-button">Iniciar Dashboard →</span>
+            </a>
+        </div>
+
+        <div class="footer">
+            <p>© 2024 Sistema SDA - Transformando la Contratación Pública con IA</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">
+                💡 Tip: Los simuladores funcionan en cualquier navegador moderno sin necesidad de instalación
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Animación adicional para las tarjetas
+        document.querySelectorAll('.simulator-card').forEach((card, index) => {
+            card.addEventListener('mouseenter', function() {
+                this.style.background = 'linear-gradient(135deg, #ffffff 0%, #f7fafc 100%)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.background = 'white';
+            });
+        });
+
+        // Efecto parallax suave en el background
+        document.addEventListener('mousemove', (e) => {
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+            
+            document.body.style.background = `linear-gradient(${135 + x * 10}deg, 
+                hsl(${250 + y * 10}, 70%, 60%) 0%, 
+                hsl(${280 + x * 10}, 60%, 50%) 100%)`;
+        });
+    </script>
+</body>
+</html>
